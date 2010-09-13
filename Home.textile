@@ -37,7 +37,7 @@ There are a lot of small classes in LiCK, by design.  Simplified access to all t
 
 h4. How to write unit tests
 
-ChucK doesn't allow calling methods via reflection, so unit tests in LiCK need to follow the pattern described below to be executed properly.
+ChucK doesn't allow calling methods via reflection, so unit tests in LiCK should follow the pattern described below to be executed properly.
 
 Each unit test should be a class which extends Assert.ck
 
