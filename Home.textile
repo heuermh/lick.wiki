@@ -1,8 +1,23 @@
 Welcome to the lick wiki!
 
-h3. User documentation
+h2. LiCK  Library for ChucK 
 
-To include LiCK in your own ChucK scripts:
+h3. Summary
+
+LiCK, a Library for ChucK, was born out of frequent requests on the chuck-users mailing list to have a shared repository for various bits of reusable ChucK code.
+
+LiCK currently provides
+
+    * int, float, and Object Lists
+    * Functor classes
+    * Interpolating functions
+    * Composite procedures for building loops
+    * An Assert class for writing unit tests 
+
+
+h3. Download and installation
+
+To install and use LiCK in your own ChucK scripts, use the import.ck script 
 
 <pre><code>
 $ chuck --loop &
@@ -14,28 +29,207 @@ $ chuck + import.ck
 $ chuck + my-script.ck
 </code></pre>
 
-Currently, the best place to look for user documentation is in the unit test classes (e.g.  ArrayListTest.ck demonstrates how to use ArrayList.ck).
+If you don't want to include all of LiCK, use Machine.add(file name) to include individual LiCK source files.  Do be careful to include the LiCK source files of dependencies as well.
+
+<pre><code>
+Machine.add("FloatFunction.ck");
+Machine.add("Interpolation.ck");
+Machine.add("ExponentialOut.ck");
+</code></pre>
+
+Hopefully, a future version of ChucK will support a proper include and namespace mechanism, simplifying the use of external libraries like LiCK. 
 
 
-h3. Developer documentation
+h3. Contributing to LiCK
 
-h4.  Contributing to LiCK
-
-LiCK is welcome to any contributions!  Don't worry too much about style or formatting, that can all be worked out later.
+LiCK is welcome to any contributions! Don’t worry too much about style or formatting, that can all be worked out later.
 
 Please add the license header (HEADER.txt) to the top of each file and provide an author statement if you wish.
 
-If you add classes to LiCK, be sure to update import.ck with the new classes and their dependencies in the correct order.  If you have unit tests for those classes, be sure to update tests.ck with the new unit tests.
+If you add classes to LiCK, be sure to update import.ck with the new classes and their dependencies in the correct order. If you have unit tests for those classes, be sure to update tests.ck with the new unit tests.
 
-Any suggestions as to where examples should live are also welcome.
+Any suggestions as to where examples should live in the repository are also welcome.
 
-h4. Design considerations
+
+h3. Design considerations
 
 ChucK doesn't provide interfaces or explicit abstract classes, so LiCK uses empty or no-op classes to represent those concepts.  For example, List.ck really aught to be an interface that ArrayList.ck and LinkedList.ck would implement.  In LiCK, List.ck is a class with empty or no-op implementations of all its methods which are then overridden by ArrayList.ck.
 
 There are a lot of small classes in LiCK, by design.  Simplified access to all these small classes is provided by static methods (e.g. Loops.ck provides static methods that create and return instances of Loop.ck or Repeat.ck).
 
-h4. How to write unit tests
+
+h3. int, float, and Object Lists
+
+For those more comfortable with Smalltalk, C#, or Java-style collections than arrays, LiCK provides int, float, and Object Lists.
+
+Lists are created and sized in manner similar to that of ChucK arrays 
+
+<pre><code>
+// create a new object list
+ArrayList list;
+
+// initially the size of the list is zero
+Assert.assertTrue(0, list.size());
+Assert.assertTrue(list.isEmpty());
+
+// pass an argument to the size method to resize the array
+list.size(16);
+Assert.assertTrue(16, list.size());
+Assert.assertFalse(list.isEmpty());
+
+list.clear();
+Assert.assertTrue(0, list.size());
+Assert.assertTrue(list.isEmpty());
+
+// or add elements to the list to resize it dynamically
+Object foo;
+list.add(foo);
+Assert.assertTrue(1, list.size());
+Assert.assertFalse(list.isEmpty());
+</code></pre>
+
+Indexed access is provided via get and set methods
+
+<pre><code>
+ArrayList list;
+Object foo;
+Object bar;
+Object baz;
+
+list.set(0, foo);
+list.set(1, bar);
+list.set(2, baz);
+
+Assert.assertEquals(foo, list.get(0));
+Assert.assertEquals(bar, list.get(1));
+Assert.assertEquals(baz, list.get(2));
+</code></pre>
+
+All the elements in a list can be accessed using a for loop over the indices
+
+<pre><code>
+for (0 => int i; i < list.size(); i++)
+{
+  list.get(i) @=> Object value;
+  Assert.assertNotNull(value);
+}
+</code></pre>
+
+an Iterator
+
+<pre><code>
+list.iterator() @=> Iterator iterator;
+while (iterator.hasNext())
+{
+  iterator.next() @=> Object value;
+  Assert.assertNotNull(value);
+}
+</code></pre>
+
+or an internal iterator via any of the forEach methods
+
+<pre><code>
+class AssertNotNull extends UnaryProcedure
+{
+  fun void run(Object value)
+  {
+    Assert.assertNotNull(value);
+  }
+}
+
+AssertNotNull assertNotNull;
+list.forEach(assertNotNull);
+</code></pre>
+
+Int and float list implementations also provide similar behaviour.
+
+<pre><code>
+IntArrayList intList;
+intList.add(42);
+intList.set(1, -42);
+Assert.assertEquals(42, intList.get(0));
+Assert.assertEquals(-42, intList.get(1));
+
+FloatArrayList floatList;
+floatList.size(16);
+floatList.assign(3.14);
+floatList.iterator() @=> Iterator iterator;
+while (iterator.hasNext())
+{
+  iterator.next() => float value;
+  Assert.assertEquals(3.14, value, 0.001);
+}
+</code></pre>
+
+h3. Functor classes
+
+LiCK provides a suite of Functor classes [1], objects that act as functions or procedures.  Functor objects can be passed to methods, as shown above in the ArrayList.forEach(UnaryProcedure) example.
+
+A procedure accepts argument(s)
+
+<pre><code>
+class Write extends UnaryProcedure
+{
+  fun void run(Object value)
+  {
+    <<<value>>>;
+  }
+}
+</code></pre>
+
+A function accepts argument(s) and returns a value
+
+<pre><code>
+class Multiply extends FloatFloatFunction
+{
+  fun float evaluate(float value0, float value1)
+  {
+    return value0 * value1;
+  }
+}
+</code></pre>
+
+A predicate accepts argument(s) and returns a boolean value
+
+<pre><code>
+class AllPositive extends IntIntIntPredicate
+{
+  fun int test(int value0, int value1, int value2)
+  {
+    return (value > 0) && (value1 > 0) && (value2 > 0);
+  }
+}
+</code></pre>
+
+Functor classes are provided for int, float, and Object arguments, in varying number of arguments.  For Object functors, the prefix indicates the number of arguments, i.e. Unary is 1 argument, Binary is 2 arguments, Tertiary is 3 arguments, Quaternary is 4 arguments.  Thus a QuaternaryFunction accepts 4 Object arguments and returns an Object value.
+
+Similarly, for int and float functors, the number of prefix repeats is the number of arguments, e.g. an IntIntIntIntFunction accepts four int arguments and returns an int value.
+
+For convenience, all of the functions in Math are implemented as functors
+
+<pre><code>
+// functors can be evaluated against scalar values
+Log10 log10;
+log10.evaluate(3.14) => float result;
+
+// ...however, they really show their utility when you can pass them to a method
+ArrayList list;
+list.size(16);
+list.assign(3.14);
+list.transform(log10);  // log10 is used to transform all the values in list
+</code></pre>
+
+h3. Interpolating functions
+
+Interpolating functions.
+
+h3. Composite procedures
+
+Composite procedures. 
+
+h3. Unit tests
+
+Unit testing is a software verification, validation, and documentation method in which a programmer tests if individual units of source code are fit for use [2].  LiCK provides support for unit testing via its Assert.ck  class and the following implementation pattern. 
 
 ChucK doesn't allow calling methods via reflection, so unit tests in LiCK should follow the pattern described below to be executed properly.
 
@@ -117,3 +311,11 @@ MyUnitTest myUnitTest;
 </code></pre>
 
 See "http://www.junit.org":http://www.junit.org for further documentation on assertions and unit testing in general.
+
+For examples of actual unit tests, see e.g. ArrayListTest.ck, FloatArrayListTest.ck, or IntArrayListTest.ck  in LiCK.
+
+h3. References
+
+1, "http://c2.com/cgi/wiki?FunctorObject":http://c2.com/cgi/wiki?FunctorObject
+
+2,  "http://en.wikipedia.org/wiki/Unit_testing":http://en.wikipedia.org/wiki/Unit_testing
