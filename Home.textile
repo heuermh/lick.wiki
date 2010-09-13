@@ -21,13 +21,13 @@ h3. Developer documentation
 
 h4.  Contributing to LiCK
 
-LiCK is welcome to any contributions!  Don't worry too much about style, that can all be worked out later.
+LiCK is welcome to any contributions!  Don't worry too much about style or formatting, that can all be worked out later.
 
 Please add the license header (HEADER.txt) to the top of each file and provide an author statement if you wish.
 
 If you add classes to LiCK, be sure to update import.ck with the new classes and their dependencies in the correct order.  If you have unit tests for those classes, be sure to update tests.ck with the new unit tests.
 
-Any suggestions as to where examples should go are also welcome.
+Any suggestions as to where examples should live are also welcome.
 
 h4. Design considerations
 
@@ -37,7 +37,7 @@ There are a lot of small classes in LiCK, by design.  Simplified access to all t
 
 h4. How to write unit tests
 
-ChucK doesn't allow calling methods via reflection, so unit tests in LiCK need to follow a pattern to be executed properly.
+ChucK doesn't allow calling methods via reflection, so unit tests in LiCK need to follow the pattern described below to be executed properly.
 
 Each unit test should be a class which extends Assert.ck
 
@@ -74,7 +74,7 @@ class MyUnitTest extends Assert
     true => exitOnFailure;
     testFoo();
     testBar();
-    <<<"MyUnitTest OK">>>;
+    <<<"MyUnitTest ok">>>;
   }
 
   fun void testFoo()
@@ -98,7 +98,7 @@ class MyUnitTest extends Assert
     true => exitOnFailure;
     testFoo();
     testBar();
-    <<<"MyUnitTest OK">>>;
+    <<<"MyUnitTest ok">>>;
   }
 
   fun void testFoo()
@@ -116,4 +116,4 @@ MyUnitTest myUnitTest;
 1::second => now;
 </code></pre>
 
-See e.g. "http://www.junit.org":http://www.junit.org for further documentation on assertions and unit testing in general.
+See "http://www.junit.org":http://www.junit.org for further documentation on assertions and unit testing in general.
