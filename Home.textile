@@ -213,7 +213,7 @@ class AllPositive extends IntIntIntPredicate
 
 </code></pre>
 
-Functor classes are provided for int, float, and Object arguments, in varying number of arguments.  For Object functors, the prefix indicates the number of arguments, i.e. Unary is 1 argument, Binary is 2 arguments, Tertiary is 3 arguments, Quaternary is 4 arguments.  Thus a QuaternaryFunction accepts 4 Object arguments and returns an Object value.
+Functor classes are provided for int, float, and Object arguments, in varying number of arguments.  For Object functors, the prefix indicates the number of arguments, i.e. Unary is 1 argument, Binary is 2 arguments, Ternary is 3 arguments, Quaternary is 4 arguments.  Thus a QuaternaryFunction accepts 4 Object arguments and returns an Object value.
 
 Similarly, for int and float functors, the number of prefix repeats is the number of arguments, e.g. an IntIntIntIntFunction accepts four int arguments and returns an int value.
 
