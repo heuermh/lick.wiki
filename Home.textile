@@ -19,8 +19,101 @@ Currently, the best place to look for user documentation is in the unit test cla
 
 h3. Developer documentation
 
-ChucK doesn't provide interfaces or explicit abstract classes, so LiCK uses empty or no-op classes to represent those concepts.  For example, List.ck really ought to be an interface that ArrayList.ck and LinkedList.ck would implement.  In LiCK, List.ck is a class with empty or no-op implementations of all its methods which are then overridden by ArrayList.ck.
+h4.  Contributing to LiCK
+
+LiCK is welcome to any contributions!  Don't worry too much about style, that can all be worked out later.
+
+Please add the license header (HEADER.txt) to the top of each file and provide an author statement if you wish.
+
+If you add classes to LiCK, be sure to update import.ck with the new classes and their dependencies in the correct order.  If you have unit tests for those classes, be sure to update tests.ck with the new unit tests.
+
+Any suggestions as to where examples should go are also welcome.
+
+h4. Design considerations
+
+ChucK doesn't provide interfaces or explicit abstract classes, so LiCK uses empty or no-op classes to represent those concepts.  For example, List.ck really aught to be an interface that ArrayList.ck and LinkedList.ck would implement.  In LiCK, List.ck is a class with empty or no-op implementations of all its methods which are then overridden by ArrayList.ck.
 
 There are a lot of small classes in LiCK, by design.  Simplified access to all these small classes is provided by static methods (e.g. Loops.ck provides static methods that create and return instances of Loop.ck or Repeat.ck).
 
-If you add classes to LiCK, be sure to update import.ck with the new classes and their dependencies in the correct order.  If you have unit tests for those classes, be sure to update tests.ck with the new unit tests.
+h4. How to write unit tests
+
+ChucK doesn't allow calling methods via reflection, so unit tests in LiCK need to follow a pattern to be executed properly.
+
+Each unit test should be a class which extends Assert.ck
+
+<pre><code>
+class MyUnitTest extends Assert
+{
+}
+</code></pre>
+
+Next, provide test methods that utilize assertXxx methods to make assertions about the class under test.  Assertion messages are optional.
+
+<pre><code>
+class MyUnitTest extends Assert
+{
+
+  fun void testFoo()
+  {
+    assertTrue("this should be true", true);
+  }
+
+  fun void testBar()
+  {
+    assertFalse("this should be false", false);
+  }
+}
+</code></pre>
+
+Provide an pseudo-constructor method that sets exitOnFailure as desired, calls each of the testXxx methods, and prints out a message to stdout on success
+
+<pre><code>
+class MyUnitTest extends Assert
+{
+  {
+    true => exitOnFailure;
+    testFoo();
+    testBar();
+    <<<"MyUnitTest OK">>>;
+  }
+
+  fun void testFoo()
+  {
+    assertTrue("this should be true", true);
+  }
+
+  fun void testBar()
+  {
+    assertFalse("this should be false", false);
+  }
+}
+</code></pre>
+
+Finally, instantiate the unit test and allow ChucK time to pass.
+
+<pre><code>
+class MyUnitTest extends Assert
+{
+  {
+    true => exitOnFailure;
+    testFoo();
+    testBar();
+    <<<"MyUnitTest OK">>>;
+  }
+
+  fun void testFoo()
+  {
+    assertTrue("this should be true", true);
+  }
+
+  fun void testBar()
+  {
+    assertFalse("this should be false", false);
+  }
+}
+
+MyUnitTest myUnitTest;
+1::second => now;
+</code></pre>
+
+See e.g. "http://www.junit.org":http://www.junit.org for further documentation on assertions and unit testing in general.
