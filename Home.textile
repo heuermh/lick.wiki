@@ -23,4 +23,4 @@ ChucK doesn't provide interfaces or explicit abstract classes, so LiCK uses empt
 
 There are a lot of small classes in LiCK, by design.  Simplified access to all these small classes is provided by static methods (e.g. Loops.ck provides static methods that create and return instances of Loop.ck or Repeat.ck).
 
-If you add classes to LiCK, be sure to update import.ck with the new classes and their dependencies in the correct order.
+If you add classes to LiCK, be sure to update import.ck with the new classes and their dependencies in the correct order.  If you have unit tests for those classes, be sure to update tests.ck with the new unit tests.
