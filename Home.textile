@@ -244,7 +244,7 @@ h3. Sample-based drum machine emulators
 
 LiCK provides classes that trigger samples for various vintage drum machines, such as the Oberheim DMX (OberheimDmx.ck) and the Roland TR-909 (RolandTr909.ck).  To use these classes, find or record samples of each instrument and copy them to the paths in the source code, or alternatively edit the paths in the source code to match your samples directory.
 
-The samples directory layout for the Roland CR-78 defaults to
+For example, the samples directory layout for the Roland CR-78 defaults to
 
 <pre><code>
 samples/RolandCr78/Claves.wav
