@@ -12,6 +12,7 @@ LiCK currently provides
     * Functor classes
     * Interpolating functions
     * Composite procedures for building loops
+    * Sample-based drum machine emulators
     * An Assert class for writing unit tests 
 
 
@@ -27,6 +28,7 @@ $ chuck + import.ck
 "LiCK imported." : (string)
 
 $ chuck + my-script.ck
+
 </code></pre>
 
 If you don't want to include all of LiCK, use Machine.add(file name) to include individual LiCK source files.  Do be careful to include the LiCK source files of dependencies as well.
@@ -35,6 +37,7 @@ If you don't want to include all of LiCK, use Machine.add(file name) to include 
 Machine.add("FloatFunction.ck");
 Machine.add("Interpolation.ck");
 Machine.add("ExponentialOut.ck");
+
 </code></pre>
 
 Hopefully, a future version of ChucK will support a proper include and namespace mechanism, simplifying the use of external libraries like LiCK. 
@@ -86,6 +89,7 @@ Object foo;
 list.add(foo);
 Assert.assertTrue(1, list.size());
 Assert.assertFalse(list.isEmpty());
+
 </code></pre>
 
 Indexed access is provided via get and set methods
@@ -103,6 +107,7 @@ list.set(2, baz);
 Assert.assertEquals(foo, list.get(0));
 Assert.assertEquals(bar, list.get(1));
 Assert.assertEquals(baz, list.get(2));
+
 </code></pre>
 
 All the elements in a list can be accessed using a for loop over the indices
@@ -113,6 +118,7 @@ for (0 => int i; i < list.size(); i++)
   list.get(i) @=> Object value;
   Assert.assertNotNull(value);
 }
+
 </code></pre>
 
 an Iterator
@@ -124,6 +130,7 @@ while (iterator.hasNext())
   iterator.next() @=> Object value;
   Assert.assertNotNull(value);
 }
+
 </code></pre>
 
 or an internal iterator via any of the forEach methods
@@ -139,6 +146,7 @@ class AssertNotNull extends UnaryProcedure
 
 AssertNotNull assertNotNull;
 list.forEach(assertNotNull);
+
 </code></pre>
 
 Int and float list implementations also provide similar behaviour.
@@ -159,6 +167,7 @@ while (iterator.hasNext())
   iterator.next() => float value;
   Assert.assertEquals(3.14, value, 0.001);
 }
+
 </code></pre>
 
 h3. Functor classes
@@ -175,6 +184,7 @@ class Write extends UnaryProcedure
     <<<value>>>;
   }
 }
+
 </code></pre>
 
 A function accepts argument(s) and returns a value
@@ -187,6 +197,7 @@ class Multiply extends FloatFloatFunction
     return value0 * value1;
   }
 }
+
 </code></pre>
 
 A predicate accepts argument(s) and returns a boolean value
@@ -199,6 +210,7 @@ class AllPositive extends IntIntIntPredicate
     return (value > 0) && (value1 > 0) && (value2 > 0);
   }
 }
+
 </code></pre>
 
 Functor classes are provided for int, float, and Object arguments, in varying number of arguments.  For Object functors, the prefix indicates the number of arguments, i.e. Unary is 1 argument, Binary is 2 arguments, Tertiary is 3 arguments, Quaternary is 4 arguments.  Thus a QuaternaryFunction accepts 4 Object arguments and returns an Object value.
@@ -217,6 +229,7 @@ ArrayList list;
 list.size(16);
 list.assign(3.14);
 list.transform(log10);  // log10 is used to transform all the values in list
+
 </code></pre>
 
 h3. Interpolating functions
@@ -226,6 +239,60 @@ Interpolating functions.
 h3. Composite procedures
 
 Composite procedures. 
+
+h3. Sample-based drum machine emulators
+
+LiCK provides classes that trigger samples for various vintage drum machines, such as the Oberheim DMX (OberheimDmx.ck) and the Roland TR-909 (RolandTr909.ck).  To use these classes, find or record samples of each instrument and copy them to the paths in the source code, or alternatively edit the paths in the source code to match your samples directory.
+
+The samples directory layout for the Roland CR-78 defaults to
+
+<pre><code>
+samples/RolandCr78/Claves.wav
+samples/RolandCr78/ClosedHat.wav
+samples/RolandCr78/CowBell.wav
+samples/RolandCr78/Crash.wav
+samples/RolandCr78/Guiro.wav
+samples/RolandCr78/HighBongo.wav
+samples/RolandCr78/Kick.wav
+samples/RolandCr78/LowBongo.wav
+samples/RolandCr78/LowConga.wav
+samples/RolandCr78/Maracas.wav
+samples/RolandCr78/OpenHat.wav
+samples/RolandCr78/Rim.wav
+samples/RolandCr78/Snare.wav
+samples/RolandCr78/Tamborine.wav
+
+</code></pre>
+
+Each sample is triggered by an IntProcedure that accepts a MIDI velocity value (0 .. 127) mapped to gain.  The sample procedures also have rate and maxGain fields.  Call these procedures directly in ChucK code
+
+<pre><code>
+RolandCr78 cr78;
+while (true)
+{
+  cr78.kick.run(127);
+  400::ms => now;
+  cr78.snare.run(80);
+  400::ms => now;
+}
+
+</code></pre>
+
+or use a MIDI controller class, such as the nanoPAD (NanoPad.ck)
+
+<pre><code>
+NanoPad nanoPad;
+RolandCr78 cr78;
+
+// assign sample triggers to nanoPAD buttons
+cr78.kick @=> nanoPad.button1;
+cr78.snare @=> nanoPad.button2;
+cr78.closedHat @=> nanoPad.button3;
+
+// open nanoPAD MIDI device 0
+nanoPad.open(0);
+
+</code></pre>
 
 h3. Unit tests
 
@@ -239,6 +306,7 @@ Each unit test should be a class which extends Assert.ck
 class MyUnitTest extends Assert
 {
 }
+
 </code></pre>
 
 Next, provide test methods that utilize assertXxx methods to make assertions about the class under test.  Assertion messages are optional.
@@ -257,6 +325,7 @@ class MyUnitTest extends Assert
     assertFalse("this should be false", false);
   }
 }
+
 </code></pre>
 
 Provide an pseudo-constructor method that sets exitOnFailure as desired, calls each of the testXxx methods, and prints out a message to stdout on success
@@ -281,6 +350,7 @@ class MyUnitTest extends Assert
     assertFalse("this should be false", false);
   }
 }
+
 </code></pre>
 
 Finally, instantiate the unit test and allow ChucK time to pass.
@@ -308,6 +378,7 @@ class MyUnitTest extends Assert
 
 MyUnitTest myUnitTest;
 1::second => now;
+
 </code></pre>
 
 See "http://www.junit.org":http://www.junit.org for further documentation on assertions and unit testing in general.
