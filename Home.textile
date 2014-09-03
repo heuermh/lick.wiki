@@ -404,4 +404,4 @@ h3. References
 
 Example Gist
 
-https://gist.github.com/heuermh/4041594
+<script src="https://gist.github.com/heuermh/4041594.js"></script>
