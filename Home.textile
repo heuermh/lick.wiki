@@ -400,3 +400,8 @@ h3. References
 1, "http://c2.com/cgi/wiki?FunctorObject":http://c2.com/cgi/wiki?FunctorObject
 
 2,  "http://en.wikipedia.org/wiki/Unit_testing":http://en.wikipedia.org/wiki/Unit_testing
+
+
+Example Gist
+
+https://gist.github.com/heuermh/4041594
