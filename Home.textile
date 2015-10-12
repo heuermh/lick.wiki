@@ -404,7 +404,7 @@ MyUnitTest myUnitTest;
 
 See "http://www.junit.org":http://www.junit.org for further documentation on assertions and unit testing in general.
 
-For examples of actual unit tests, see e.g. ArrayListTest.ck, FloatArrayListTest.ck, or IntArrayListTest.ck  in LiCK.
+For examples of actual unit tests, see e.g. [ArrayListTest.ck](https://github.com/heuermh/lick/blob/master/lick/collect/ArrayListTest.ck), [FloatArrayListTest.ck](https://github.com/heuermh/lick/blob/master/lick/collect/FloatArrayListTest.ck), or [IntArrayListTest.ck](https://github.com/heuermh/lick/blob/master/lick/collect/ArrayListTest.ck) in LiCK.
 
 h3. References
 
