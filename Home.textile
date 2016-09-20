@@ -12,7 +12,7 @@ LiCK includes:
  * Functor objects, see e.g. "http://c2.com/cgi/wiki?FunctorObject":http://c2.com/cgi/wiki?FunctorObject
  * Interpolation/tween/easing functors
  * Composite procedures for building loops
- * Intervals, Chords, Scales, Arpeggiators
+ * Intervals, Chords, Scales, Arpeggiators, Patterns, Sequences, Sequencers
  * Sample-based drum machine emulators
  * HID device classes (keyboard, mouse, joystick, etc.)
  * MIDI device classes (Alesis QX25, MAudio Ozone, MeeBlip, NanoPad, etc.)
@@ -26,9 +26,14 @@ LiCK includes:
  * Chugin wrappers, including C*APS, CMT, TAP, SWH, and RubberBand LADSPA plugins
  * "ChucK-Unit", an Assert class for creating unit tests
 
+
 LiCK requires:
 
  * chuck-1.3.3.0 (chimera) or later, "http://chuck.cs.princeton.edu":http://chuck.cs.princeton.edu
+
+
+LiCK optional dependencies:
+
  * Joel Matthys' Fork of CCRMA ChuGins, "https://github.com/jwmatthys/chugins":https://github.com/jwmatthys/chugins
  * the C* Audio Plugin Suite, "http://quitte.de/dsp/caps.html":http://quitte.de/dsp/caps.html
  * TAP-plugins, "http://tap-plugins.sourceforge.net/index.html":http://tap-plugins.sourceforge.net/index.html
@@ -72,7 +77,7 @@ Please add the license header (HEADER.txt) to the top of each file and provide a
 
 If you add classes to LiCK, be sure to update import.ck with the new classes and their dependencies in the correct order. If you have unit tests for those classes, be sure to update tests.ck with the new unit tests.
 
-Any suggestions as to where examples should live in the repository are also welcome.
+Examples should go in the examples directory.
 
 
 h3. Design considerations
@@ -229,6 +234,19 @@ class AllPositive extends IntIntIntPredicate
   fun int test(int value0, int value1, int value2)
   {
     return (value > 0) && (value1 > 0) && (value2 > 0);
+  }
+}
+
+</code></pre>
+
+A supplier returns a value
+
+<pre><code>
+class Answer extends IntSupplier
+{
+  fun int evaluate()
+  {
+    return 42;
   }
 }
 
